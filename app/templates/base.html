@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }} — Цифрлық терминдер дерекқоры{% endblock %}</title>
+  <meta name="description" content="Қазақ тіліндегі цифрлық (IT) терминдердің үштілді дерекқоры: анықтама, мысал, жасалу жолы және латын графикасы.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Негізгі мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">{{ app_name }}</a>
+      <nav aria-label="Негізгі мәзір">
+        <ul class="nav-list">
+          <li><a href="/">Басты бет</a></li>
+          <li><a href="/stats">Статистика</a></li>
+          <li><a href="/about">Жоба туралы</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>{{ app_name }} — KL2203 «Қазақ тілі» (B2-1) оқу жобасы, Astana IT University.</p>
+      <p>Дереккөздер мен аудармаларды ресми <a href="https://termincom.kz" target="_blank" rel="noopener noreferrer">termincom.kz</a> базасымен салыстырып тексеріңіз.</p>
+    </div>
+  </footer>
+
+  <script src="/static/search.js" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

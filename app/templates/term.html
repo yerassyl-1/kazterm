@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ term.term_kk }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Навигация жолы">
+  <a href="/">Басты бет</a>
+  <span aria-hidden="true">/</span>
+  <a href="/category/{{ term.category.slug }}">{{ term.category.name_kk }}</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ term.term_kk }}</span>
+</nav>
+
+<article class="term-detail" aria-labelledby="term-title">
+  <header class="term-detail-header">
+    <div>
+      <h1 id="term-title">{{ term.term_kk }}</h1>
+      <p class="detail-latin">Латын графикасы: <strong>{{ term.term_kk_latin }}</strong></p>
+    </div>
+    <span class="badge badge-lg">{{ term.formation_label_kk }}</span>
+  </header>
+
+  <dl class="translations-grid">
+    <div>
+      <dt>Ағылшынша (EN)</dt>
+      <dd>{{ term.term_en }}</dd>
+    </div>
+    <div>
+      <dt>Орысша (RU)</dt>
+      <dd>{{ term.term_ru }}</dd>
+    </div>
+    <div>
+      <dt>Санат</dt>
+      <dd><a href="/category/{{ term.category.slug }}">{{ term.category.name_kk }}</a></dd>
+    </div>
+    <div>
+      <dt>Жасалу жолы</dt>
+      <dd>{{ term.formation_label_kk }}</dd>
+    </div>
+    {% if term.aliases %}
+    <div>
+      <dt>Синонимдер / балама жазылымдар</dt>
+      <dd>{{ term.aliases }}</dd>
+    </div>
+    {% endif %}
+  </dl>
+
+  <section class="detail-block" aria-labelledby="def-title">
+    <h2 id="def-title">Анықтама</h2>
+    <p>{{ term.definition_kk }}</p>
+  </section>
+
+  <section class="detail-block" aria-labelledby="ex-title">
+    <h2 id="ex-title">Сөйлемдегі мысал</h2>
+    <blockquote class="example-quote">{{ term.example_kk }}</blockquote>
+  </section>
+
+  {% if term.audio_url %}
+  <section class="detail-block" aria-labelledby="audio-title">
+    <h2 id="audio-title">Дыбыстап айтылуы</h2>
+    <audio controls preload="none" src="{{ term.audio_url }}">
+      Браузеріңіз аудио ойнатуды қолдамайды.
+    </audio>
+  </section>
+  {% endif %}
+
+  {% if term.source %}
+  <section class="detail-block" aria-labelledby="src-title">
+    <h2 id="src-title">Дереккөз</h2>
+    <p>
+      {% if term.source.url %}
+        <a href="{{ term.source.url }}" target="_blank" rel="noopener noreferrer">{{ term.source.title }}</a>
+      {% else %}
+        {{ term.source.title }}
+      {% endif %}
+    </p>
+  </section>
+  {% endif %}
+
+  <section class="feedback-box" aria-labelledby="fb-title">
+    <h2 id="fb-title">Бұл карточка пайдалы ма?</h2>
+    <div class="feedback-actions">
+      <button type="button" class="btn-feedback" data-feedback="true" data-term-id="{{ term.id }}">
+        👍 Пайдалы
+      </button>
+      <button type="button" class="btn-feedback" data-feedback="false" data-term-id="{{ term.id }}">
+        👎 Жетілдіру керек
+      </button>
+    </div>
+    <p id="feedback-status" class="feedback-status" role="status" aria-live="polite"></p>
+  </section>
+</article>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} — Қазақ тіліндегі цифрлық терминдер дерекқоры{% endblock %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title">Қазақ тіліндегі цифрлық терминдер дерекқоры</h1>
+  <p class="hero-subtitle">
+    Үш тілде (қазақша, ағылшынша, орысша) іздеу, қарапайым анықтама, сөйлемдегі мысал, жасалу жолы және латын графикасындағы жазылуы.
+  </p>
+
+  <form class="search-form" action="/" method="get" role="search">
+    <label for="search-input" class="visually-hidden">Терминді іздеу (қазақша, ағылшынша немесе орысша)</label>
+    <input
+      id="search-input"
+      name="q"
+      type="search"
+      value="{{ q }}"
+      placeholder="Мысалы: фаервол, брандмауэр, шолғыш, firewall, бэкап..."
+      autocomplete="off"
+      aria-describedby="search-hint"
+    >
+    <button type="submit" class="btn-primary">Іздеу</button>
+  </form>
+  <p id="search-hint" class="search-hint">Қазір дерекқорда тексерілген термин саны: <strong>{{ total_verified }}</strong>.</p>
+
+  <div id="search-results" class="search-results" aria-live="polite" aria-label="Іздеу нәтижелері">
+    {% if q %}
+      {% if initial_results %}
+        <ul class="term-list">
+          {% for t in initial_results %}
+          <li class="term-card-mini">
+            <a href="/term/{{ t.id }}">
+              <span class="term-kk">{{ t.term_kk }}</span>
+              <span class="term-latin">{{ t.term_kk_latin }}</span>
+              <span class="term-translations">{{ t.term_en }} · {{ t.term_ru }}</span>
+              <span class="badge">{{ t.formation_label_kk }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty-state">«{{ q }}» сұрауы бойынша термин табылмады. Басқаша жазып көріңіз.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+{% if daily_term %}
+<section class="daily-card" aria-labelledby="daily-title">
+  <h2 id="daily-title">Күн термині</h2>
+  <div class="daily-body">
+    <div>
+      <p class="daily-term-kk"><a href="/term/{{ daily_term.id }}">{{ daily_term.term_kk }}</a></p>
+      <p class="term-latin">{{ daily_term.term_kk_latin }}</p>
+      <p class="term-translations">{{ daily_term.term_en }} · {{ daily_term.term_ru }}</p>
+    </div>
+    <span class="badge">{{ daily_term.formation_label_kk }}</span>
+  </div>
+  <p class="daily-def">{{ daily_term.definition_kk }}</p>
+  <a class="text-link" href="/term/{{ daily_term.id }}">Толығырақ оқу →</a>
+</section>
+{% elif total_verified == 0 %}
+<section class="notice-box" aria-label="Ақпарат">
+  <h2>Дерекқор дайындалу үстінде</h2>
+  <p>Тексерілген терминдер әлі қосылмаған. Басқару тақтасынан (<code>/admin</code>) термин статусын <code>verified</code> етіп белгілеңіз немесе CSV импорттаңыз.</p>
+</section>
+{% endif %}
+
+<section class="categories-section" aria-labelledby="categories-title">
+  <h2 id="categories-title">Санаттар бойынша іздеу</h2>
+  {% if categories %}
+  <ul class="category-grid">
+    {% for cat in categories %}
+    <li>
+      <a class="category-tile" href="/category/{{ cat.slug }}">
+        <span class="cat-name">{{ cat.name_kk }}</span>
+        <span class="cat-meta">{{ cat.name_en }} · {{ cat.term_count }} термин</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-state">Санаттар әлі құрылмаған.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name_kk }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Навигация жолы">
+  <a href="/">Басты бет</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ category.name_kk }}</span>
+</nav>
+
+<h1>{{ category.name_kk }}</h1>
+<p class="hero-subtitle">{{ category.name_en }} · {{ category.name_ru }} ({{ terms|length }} термин)</p>
+
+{% if terms %}
+<ul class="term-list">
+  {% for t in terms %}
+  <li class="term-card-mini">
+    <a href="/term/{{ t.id }}">
+      <span class="term-kk">{{ t.term_kk }}</span>
+      <span class="term-latin">{{ t.term_kk_latin }}</span>
+      <span class="term-translations">{{ t.term_en }} · {{ t.term_ru }}</span>
+      <span class="badge">{{ t.formation_label_kk }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty-state">Бұл санатта әзірге тексерілген термин жоқ.</p>
+{% endif %}
+{% endblock %}

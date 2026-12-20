@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Статистика — {{ app_name }}{% endblock %}
+
+{% block content %}
+<h1>Дерекқор статистикасы</h1>
+<p class="hero-subtitle">Бұл беттегі барлық сандар нақты PostgreSQL/SQLite дерекқорынан автоматты түрде есептеледі.</p>
+
+<section class="stats-cards" aria-label="Негізгі көрсеткіштер">
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.total_verified }}</span>
+    <span class="stat-label">Тексерілген термин</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.total_draft }}</span>
+    <span class="stat-label">Тексерілуде (draft)</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.total_searches }}</span>
+    <span class="stat-label">Іздеу сұраулары</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.found_rate }}%</span>
+    <span class="stat-label">Табылу үлесі</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.useful_rate }}%</span>
+    <span class="stat-label">«Пайдалы» бағалары ({{ stats.total_feedback }})</span>
+  </div>
+</section>
+
+<section class="stats-section">
+  <h2>Санаттар бойынша бөлініс</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Санат</th>
+          <th scope="col">Тексерілген термин саны</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in stats.by_category %}
+        <tr>
+          <td><a href="/category/{{ row.slug }}">{{ row.name_kk }}</a></td>
+          <td>{{ row.count }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2">Деректер жоқ</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="stats-section">
+  <h2>Жасалу жолдары бойынша бөлініс</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Жасалу жолы</th>
+          <th scope="col">Саны</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in stats.by_formation %}
+        <tr>
+          <td>{{ row.label_kk }}</td>
+          <td>{{ row.count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="chart-wrap">
+    <canvas id="formation-chart" height="160" aria-label="Жасалу жолдары диаграммасы" role="img"></canvas>
+  </div>
+</section>
+
+<section class="stats-section">
+  <h2>Арналар бойынша іздеу</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Арна</th>
+          <th scope="col">Сұраулар саны</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Веб-сайт</td><td>{{ stats.searches_by_channel.web }}</td></tr>
+        <tr><td>Telegram-бот</td><td>{{ stats.searches_by_channel.bot }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js" defer></script>
+<script>
+  window.addEventListener("load", function () {
+    if (typeof Chart === "undefined") return;
+    var canvas = document.getElementById("formation-chart");
+    if (!canvas) return;
+    var labels = {{ stats.by_formation | map(attribute='label_kk') | list | tojson }};
+    var data = {{ stats.by_formation | map(attribute='count') | list | tojson }};
+    new Chart(canvas, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Термин саны",
+          data: data,
+          backgroundColor: "#0b6b78",
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+  });
+</script>
+{% endblock %}
