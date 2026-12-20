@@ -51,6 +51,21 @@ async def import_csv(session: AsyncSession, csv_path: Path) -> dict:
     updated = 0
     errors: list[str] = []
 
+    # Предзагружаем существующие записи 3 запросами вместо ~900 (критично для удалённого PostgreSQL).
+    categories_by_slug: dict[str, Category] = {
+        c.slug: c
+        for c in (await session.execute(select(Category))).scalars().all()
+    }
+    sources_by_title: dict[str, Source] = {
+        s.title: s
+        for s in (await session.execute(select(Source))).scalars().all()
+    }
+    terms_by_key: dict[tuple[str, str], Term] = {
+        (t.term_kk, t.term_en): t
+        for t in (await session.execute(select(Term))).scalars().all()
+    }
+
+    parsed_rows: list[tuple[dict, FormationType, TermStatus]] = []
     with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         for row_num, row in enumerate(reader, start=2):
@@ -82,84 +97,80 @@ async def import_csv(session: AsyncSession, csv_path: Path) -> dict:
                 errors.append(f"Строка {row_num}: неверный status '{raw_status}'")
                 continue
 
-            # Создаём или получаем категорию.
-            cat_res = await session.execute(
-                select(Category).where(Category.slug == slug)
-            )
-            category = cat_res.scalar_one_or_none()
-            if category is None:
+            # Создаём недостающие категории/источники пачкой до вставки терминов.
+            if slug not in categories_by_slug:
                 name_kk, name_ru, name_en = DEFAULT_CATEGORIES[slug]
                 category = Category(
                     slug=slug, name_kk=name_kk, name_ru=name_ru, name_en=name_en
                 )
                 session.add(category)
-                await session.flush()
+                categories_by_slug[slug] = category
 
-            # Создаём или получаем источник (если указан).
-            source = None
             source_title = clean.get("source_title", "")
             source_url = clean.get("source_url") or None
             if source_title:
-                src_res = await session.execute(
-                    select(Source).where(Source.title == source_title)
-                )
-                source = src_res.scalar_one_or_none()
+                source = sources_by_title.get(source_title)
                 if source is None:
                     source = Source(title=source_title, url=source_url)
                     session.add(source)
-                    await session.flush()
+                    sources_by_title[source_title] = source
                 elif source_url and source.url != source_url:
                     source.url = source_url
 
-            # Повторный импорт обновляет существующую запись вместо создания дубля.
-            term_res = await session.execute(
-                select(Term).where(
-                    Term.term_kk == clean["term_kk"],
-                    Term.term_en == clean["term_en"],
-                )
-            )
-            existing = term_res.scalar_one_or_none()
-            latin = to_latin(clean["term_kk"])
-            audio_url = clean.get("audio_url") or None
-            aliases = clean.get("aliases") or None
+            parsed_rows.append((clean, formation, status))
 
-            if existing is None:
-                term = Term(
-                    term_kk=clean["term_kk"],
-                    term_kk_latin=latin,
-                    term_en=clean["term_en"],
-                    term_ru=clean["term_ru"],
-                    aliases=aliases,
-                    definition_kk=clean["definition_kk"],
-                    example_kk=clean["example_kk"],
-                    formation_type=formation,
-                    status=status,
-                    audio_url=audio_url,
-                    category_id=category.id,
-                    source_id=source.id if source else None,
-                )
-                session.add(term)
-                created += 1
-            else:
-                changed = False
-                updates = {
-                    "term_kk_latin": latin,
-                    "term_ru": clean["term_ru"],
-                    "aliases": aliases,
-                    "definition_kk": clean["definition_kk"],
-                    "example_kk": clean["example_kk"],
-                    "formation_type": formation,
-                    "status": status,
-                    "audio_url": audio_url,
-                    "category_id": category.id,
-                    "source_id": source.id if source else None,
-                }
-                for field, value in updates.items():
-                    if getattr(existing, field) != value:
-                        setattr(existing, field, value)
-                        changed = True
-                if changed:
-                    updated += 1
+    await session.flush()
+
+    for clean, formation, status in parsed_rows:
+        category = categories_by_slug[clean["category_slug"]]
+        source_title = clean.get("source_title", "")
+        source = sources_by_title.get(source_title) if source_title else None
+
+        # Повторный импорт обновляет существующую запись вместо создания дубля.
+        key = (clean["term_kk"], clean["term_en"])
+        existing = terms_by_key.get(key)
+        latin = to_latin(clean["term_kk"])
+        audio_url = clean.get("audio_url") or None
+        aliases = clean.get("aliases") or None
+
+        if existing is None:
+            term = Term(
+                term_kk=clean["term_kk"],
+                term_kk_latin=latin,
+                term_en=clean["term_en"],
+                term_ru=clean["term_ru"],
+                aliases=aliases,
+                definition_kk=clean["definition_kk"],
+                example_kk=clean["example_kk"],
+                formation_type=formation,
+                status=status,
+                audio_url=audio_url,
+                category_id=category.id,
+                source_id=source.id if source else None,
+            )
+            session.add(term)
+            terms_by_key[key] = term
+            created += 1
+        else:
+            changed = False
+            updates = {
+                "term_kk_latin": latin,
+                "term_ru": clean["term_ru"],
+                "aliases": aliases,
+                "definition_kk": clean["definition_kk"],
+                "example_kk": clean["example_kk"],
+                "formation_type": formation,
+                "status": status,
+                "audio_url": audio_url,
+                "category_id": category.id,
+                "source_id": source.id if source else None,
+            }
+            for field, value in updates.items():
+                if getattr(existing, field) != value:
+                    setattr(existing, field, value)
+                    changed = True
+            if changed:
+                updated += 1
 
     await session.commit()
     return {"created": created, "updated": updated, "errors": errors}
