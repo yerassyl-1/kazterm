@@ -183,17 +183,38 @@ a:hover {
 }
 
 .bot-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-family: var(--font-mono);
   font-size: 0.875rem;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--rule);
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
 }
 
 .bot-link:hover {
   color: var(--indigo);
-  text-decoration-color: var(--indigo);
+  border-color: var(--indigo);
+  background: var(--hover-bg);
+}
+
+.bot-link-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  vertical-align: bottom;
+}
+
+.tg-icon {
+  width: 17px;
+  height: 17px;
+  color: var(--indigo);
+  flex-shrink: 0;
 }
 
 /* Home Hero */
