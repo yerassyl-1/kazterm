@@ -5,32 +5,66 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ app_name }} — Цифрлық терминдер дерекқоры{% endblock %}</title>
   <meta name="description" content="Қазақ тіліндегі цифрлық (IT) терминдердің үштілді дерекқоры: анықтама, мысал, жасалу жолы және латын графикасы.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Негізгі мазмұнға өту</a>
 
+  {% set path = request.url.path %}
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/">{{ app_name }}</a>
-      <nav aria-label="Негізгі мәзір">
+    <div class="container header-grid">
+      <div class="header-brand-col">
+        <a class="brand" href="/">
+          <!-- Тұмар (minimalist Kazakh geometric diamond mark) -->
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <path d="M12 2L22 12L12 22L2 12L12 2Z"/>
+            <path d="M12 6.5L17.5 12L12 17.5L6.5 12L12 6.5Z"/>
+            <rect x="10.75" y="10.75" width="2.5" height="2.5" transform="rotate(45 12 12)" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="brand-name">{{ app_name }}</span>
+        </a>
+      </div>
+
+      <nav class="header-nav-col" aria-label="Негізгі мәзір">
         <ul class="nav-list">
-          <li><a href="/">Басты бет</a></li>
-          <li><a href="/stats">Статистика</a></li>
-          <li><a href="/about">Жоба туралы</a></li>
+          <li><a href="/" {% if path == '/' %}class="is-active" aria-current="page"{% endif %}>Басты бет</a></li>
+          <li><a href="/stats" {% if path.startswith('/stats') %}class="is-active" aria-current="page"{% endif %}>Статистика</a></li>
+          <li><a href="/about" {% if path.startswith('/about') %}class="is-active" aria-current="page"{% endif %}>Жоба туралы</a></li>
         </ul>
       </nav>
+
+      <div class="header-bot-col">
+        <a class="bot-link" href="https://t.me/kazterm_aitu_bot" target="_blank" rel="noopener noreferrer">@kazterm_aitu_bot</a>
+      </div>
     </div>
   </header>
 
-  <main id="main-content" class="container main-content">
+  <main id="main-content" class="main-shell">
     {% block content %}{% endblock %}
   </main>
 
+  <div class="frieze-strip frieze-strip-footer" aria-hidden="true">
+    <div class="container">
+      <svg class="frieze-svg-sm" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="footer-frieze-h2" width="24" height="16" patternUnits="userSpaceOnUse">
+            <path d="M0 8H6L12 2L18 8H24" fill="none" stroke="currentColor" stroke-width="1.25"/>
+            <path d="M6 8L12 14L18 8" fill="none" stroke="currentColor" stroke-width="1.25"/>
+            <rect x="10.75" y="6.75" width="2.5" height="2.5" transform="rotate(45 12 8)" fill="currentColor"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="16" fill="url(#footer-frieze-h2)"/>
+      </svg>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>{{ app_name }} — KL2203 «Қазақ тілі» (B2-1) оқу жобасы, Astana IT University.</p>
-      <p>Дереккөздер мен аудармаларды ресми <a href="https://termincom.kz" target="_blank" rel="noopener noreferrer">termincom.kz</a> базасымен салыстырып тексеріңіз.</p>
+      <p class="footer-lead">{{ app_name }} — KL2203 «Қазақ тілі» (B2-1) оқу жобасы, Astana IT University.</p>
+      <p class="footer-note">Дереккөздер мен аудармаларды ресми <a href="https://termincom.kz" target="_blank" rel="noopener noreferrer">termincom.kz</a> базасымен салыстырып тексеріңіз.</p>
     </div>
   </footer>
 

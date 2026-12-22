@@ -2,29 +2,60 @@
 {% block title %}{{ category.name_kk }} — {{ app_name }}{% endblock %}
 
 {% block content %}
-<nav class="breadcrumb" aria-label="Навигация жолы">
-  <a href="/">Басты бет</a>
-  <span aria-hidden="true">/</span>
-  <span aria-current="page">{{ category.name_kk }}</span>
-</nav>
+<div class="page-head-band">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Навигация жолы">
+      <a href="/">Басты бет</a>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span aria-current="page">{{ category.name_kk }}</span>
+    </nav>
 
-<h1>{{ category.name_kk }}</h1>
-<p class="hero-subtitle">{{ category.name_en }} · {{ category.name_ru }} ({{ terms|length }} термин)</p>
+    <div class="page-head-row">
+      <div>
+        <h1 class="page-title">{{ category.name_kk }}</h1>
+        <p class="page-subtitle">{{ category.name_en }} · {{ category.name_ru }}</p>
+      </div>
+      <span class="page-counter">{{ terms|length }} термин</span>
+    </div>
+  </div>
+</div>
 
-{% if terms %}
-<ul class="term-list">
-  {% for t in terms %}
-  <li class="term-card-mini">
-    <a href="/term/{{ t.id }}">
-      <span class="term-kk">{{ t.term_kk }}</span>
-      <span class="term-latin">{{ t.term_kk_latin }}</span>
-      <span class="term-translations">{{ t.term_en }} · {{ t.term_ru }}</span>
-      <span class="badge">{{ t.formation_label_kk }}</span>
-    </a>
-  </li>
-  {% endfor %}
-</ul>
-{% else %}
-<p class="empty-state">Бұл санатта әзірге тексерілген термин жоқ.</p>
-{% endif %}
+<div class="frieze-strip frieze-strip-main" aria-hidden="true">
+  <div class="container">
+    <svg class="frieze-svg-lg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="baskur-frieze-cat" width="48" height="32" patternUnits="userSpaceOnUse">
+          <path d="M0 2H48M0 30H48" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M24 5L34 16L24 27L14 16L24 5Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M0 16H10L14 11M0 16H10L14 21M48 16H38L34 11M48 16H38L34 21" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M6 6H12V10M42 6H36V10M6 26H12V22M42 26H36V22" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="21.5" y="13.5" width="5" height="5" transform="rotate(45 24 16)" fill="currentColor"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="32" fill="url(#baskur-frieze-cat)"/>
+    </svg>
+  </div>
+</div>
+
+<section class="container page-wrap">
+  {% if terms %}
+  <ul class="term-list">
+    {% for t in terms %}
+    <li class="term-card-mini">
+      <a href="/term/{{ t.id }}">
+        <span class="term-row-main">
+          <svg class="tumar-dot" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M5 0L10 5L5 10L0 5Z"/></svg>
+          <span class="term-kk">{{ t.term_kk }}</span>
+          <span class="term-latin">{{ t.term_kk_latin }}</span>
+        </span>
+        <span class="term-translations">{{ t.term_en }} · {{ t.term_ru }}</span>
+        <span class="badge">{{ t.formation_label_kk }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-state">Бұл санатта әзірге тексерілген термин жоқ.</p>
+  {% endif %}
+</section>
 {% endblock %}

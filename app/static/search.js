@@ -1,4 +1,4 @@
-// KazTerm — живой поиск (debounce 300 мс) и отправка оценки «Пайдалы ма?»
+// KazTerm — живой поиск (debounce 300 мс), горячая клавиша "/" и отправка оценки «Пайдалы ма?»
 // Все DOM-элементы создаются безопасно через createElement/textContent (без innerHTML).
 
 (function () {
@@ -36,6 +36,9 @@
       const a = document.createElement("a");
       a.href = "/term/" + encodeURIComponent(t.id);
 
+      const main = document.createElement("span");
+      main.className = "term-row-main";
+
       const kk = document.createElement("span");
       kk.className = "term-kk";
       kk.textContent = t.term_kk;
@@ -43,6 +46,9 @@
       const lat = document.createElement("span");
       lat.className = "term-latin";
       lat.textContent = t.term_kk_latin;
+
+      main.appendChild(kk);
+      main.appendChild(lat);
 
       const tr = document.createElement("span");
       tr.className = "term-translations";
@@ -52,8 +58,7 @@
       badge.className = "badge";
       badge.textContent = t.formation_label_kk;
 
-      a.appendChild(kk);
-      a.appendChild(lat);
+      a.appendChild(main);
       a.appendChild(tr);
       a.appendChild(badge);
       li.appendChild(a);
@@ -61,6 +66,16 @@
     });
 
     resultsBox.appendChild(ul);
+  }
+
+  if (input) {
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      event.preventDefault();
+      input.focus();
+    });
   }
 
   if (input && resultsBox) {
@@ -104,6 +119,7 @@
           body: JSON.stringify({ term_id: termId, useful: useful }),
         });
         if (!resp.ok) throw new Error("request failed");
+        btn.classList.add("is-selected");
         if (statusEl) {
           statusEl.textContent = "Пікіріңіз сақталды. Рақмет!";
         }
