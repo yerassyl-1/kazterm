@@ -241,7 +241,7 @@ a:hover {
 
 /* Home Hero */
 .hero-band {
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--ink);
 }
 
 .hero-grid {
@@ -545,38 +545,9 @@ a:hover {
   color: var(--ink);
 }
 
-/* Signature Басқұр Frieze Strips */
-.frieze-strip {
-  background: var(--paper);
-}
-
-.frieze-strip-main {
-  border-bottom: 1px solid var(--ink);
-  padding: 0.42rem 0;
-}
-
-.frieze-strip-footer {
-  border-top: 1px solid var(--rule);
-  padding: 0.35rem 0;
-}
-
-.frieze-bar-lg {
-  width: 100%;
-  height: 32px;
-  background: url("/static/img/frieze-tile.svg") repeat-x center center / auto 30px;
-  opacity: 0.88;
-}
-
-.frieze-bar-sm {
-  width: 100%;
-  height: 20px;
-  background: url("/static/img/frieze-tile.svg") repeat-x center center / auto 18px;
-  opacity: 0.72;
-}
-
 /* Categories Numbered Index Table */
 .categories-band {
-  padding: 1.75rem 0 2.5rem;
+  padding: 2rem 0 2.75rem;
 }
 
 .section-head {
@@ -787,7 +758,7 @@ a:hover {
 
 /* Inner pages */
 .page-head-band {
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--ink);
   padding: 2rem 0;
 }
 
@@ -1322,11 +1293,6 @@ th {
   .specimen-emblem {
     width: 82px;
     opacity: 0.56;
-  }
-
-  .frieze-bar-lg {
-    height: 26px;
-    background-size: auto 24px;
   }
 
   .index-row {
